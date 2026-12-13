@@ -1,6 +1,8 @@
 import requests
+import time
 
 HEADERS = {"User-Agent": "Juan Somadinata juan.soma27@gmail.com"}
+START_DATE = "2014-01-01"
 URL = "https://www.sec.gov/files/company_tickers.json"
 
 
@@ -20,48 +22,53 @@ def get_ticker_cik_map():
     
 #https://data.sec.gov/submissions/CIK##########.json
 
+def collect_10ks(block, cik):
+    found = []
+    for i in range(len(block["form"])):
+        if block["form"][i] == "10-K":
+            date = block["filingDate"][i]
+            if date < START_DATE:
+                continue
+            accession = block["accessionNumber"][i]
+            doc = block["primaryDocument"][i]
+            accession_clean = accession.replace("-", "")
+            url = f"https://www.sec.gov/Archives/edgar/data/{int(cik)}/{accession_clean}/{doc}"
+            found.append((date, url))
+    return found
+
+
 def get_10k_url(cik):
     filing_url = f"https://data.sec.gov/submissions/CIK{cik}.json"
     r = requests.get(filing_url, headers=HEADERS)
     r.raise_for_status()
     company = r.json()
-    recent = company["filings"]["recent"]
 
-    filings = []
+    filings = collect_10ks(company["filings"]["recent"], cik)
 
+    for extra in company["filings"]["files"]:
+        if extra["filingTo"] < START_DATE:
+            continue
+        extra_url = "https://data.sec.gov/submissions/" + extra["name"]
+        r = requests.get(extra_url, headers=HEADERS)
+        r.raise_for_status()
+        block = r.json()
+        more = collect_10ks(block, cik)
+        for item in more:
+            filings.append(item)
+        time.sleep(0.2)
 
-    for i in range(len(recent["form"])):
-        if recent["form"][i] in ["10-K"]:
-            form = recent["form"][i]
-            date = recent["filingDate"][i]
-            accession = recent["accessionNumber"][i] #unique number for one single filing
-            doc = recent["primaryDocument"][i]
-
-            accession_clean = accession.replace("-","")
-            url = f"https://www.sec.gov/Archives/edgar/data/{int(cik)}/{accession_clean}/{doc}"
-
-            filings.append((date, url))
-            
     filings.sort()
     return filings
 
 if __name__ == "__main__":
     ciks = get_ticker_cik_map()
     ticker = input("Enter ticker: ").upper()
-        
+
     if ticker in ciks:
         cik = ciks[ticker]
     else:
-         print("Ticker not Found")
-         exit()
+        print("Ticker not Found")
+        exit()
 
-    for date,url in get_10k_url(cik):
+    for date, url in get_10k_url(cik):
         print(date, url)
-
-
-        
-    
-
-       
-
-            
