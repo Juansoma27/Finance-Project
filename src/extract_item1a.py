@@ -12,38 +12,35 @@ def get_item1a(url):
     text = soup.get_text(separator =" ")
 
     text = text.replace("\xa0", " ") #replace non breaking space with regular space
-    candidates = []
+    starts = []
     for m in re.finditer(r"Item\s+1A", text,re.IGNORECASE):
         pos = m.start() #char position
         window = text[pos:pos+40]
         if "risk factors" in window.lower():
-            candidates.append(pos) #if risk factors is within 40 char from item1a we append
+            starts.append(pos) #if risk factors is within 40 char from item1a we append
 
-    if not candidates:
-        return None
-
-    print("Candidates :", candidates)
-    start = candidates[-1]
-    print("Using last candidate at", start)
-
+    ends = []
     #same logic fr item 1B
-    end_candidates = []
     for m in re.finditer(r"Item\s+1B", text, re.IGNORECASE):
-        pos = m.start()
-        if pos > start:
-            end_candidates.append(pos) #append item1b that comes after 1a
+        ends.append(m.start())
 
-    if not end_candidates:
+    best = None
+    for end in ends:
+        start = None
+        for s in starts:
+            if s < end:
+                start = s
+        if start is None:
+            continue
+        if best is None or (end - start) > (best[1] - best[0] ):
+            best = (start, end)
+
+    if best is None:
         return None
-        
-    end = end_candidates[0]
-    return text[start:end] #everyt between 1a
+    return text[best[0]:best[1]]
 
-if __name__ == "__main__":
-    url = "https://www.sec.gov/Archives/edgar/data/320193/000119312515356351/d17062d10k.htm"
-    section = get_item1a(url)
-    print(len(section))
-    print(section[:500])
+    
+
 
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
