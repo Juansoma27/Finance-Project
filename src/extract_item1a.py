@@ -17,7 +17,7 @@ def get_item1a(url):
     for m in re.finditer(r"Item\s+1A", text,re.IGNORECASE):
         pos = m.start() #char position
         window = text[pos:pos+40]
-        if "risk factors" in window.lower():
+        if "riskfactors" in window.replace(" ", "").lower():
             starts.append(pos) #if risk factors is within 40 char from item1a we append
 
     ends = []

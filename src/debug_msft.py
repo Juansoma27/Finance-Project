@@ -17,3 +17,7 @@ for date, url in filings:
             pos = m.start()
             print(pos, text[pos-60:pos+60])
             print()
+
+        pos = text.find("Our operations and financial results are subject to various risks ")
+        print("Sentence at", pos)
+        print(text[pos-150:pos+50])
