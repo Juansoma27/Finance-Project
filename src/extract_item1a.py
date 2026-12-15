@@ -12,6 +12,7 @@ def get_item1a(url):
     text = soup.get_text(separator =" ")
 
     text = text.replace("\xa0", " ") #replace non breaking space with regular space
+    text = re.sub(r"\s+", " ", text)
     starts = []
     for m in re.finditer(r"Item\s+1A", text,re.IGNORECASE):
         pos = m.start() #char position
