@@ -1,7 +1,8 @@
 import time
 import csv
 from get_ciks import get_10k_url, get_ticker_cik_map
-from extract_item1a import get_item1a, similarity
+from extract_item1a import get_item1a, similarity, similarity_binary
+
 
 TICKERS = ["AAPL", "NVDA", "MSFT", "JPM", "KO"]
 ciks = get_ticker_cik_map()
@@ -34,11 +35,12 @@ for ticker in TICKERS:
         if prev_text is None or text is None:
             continue
         score = similarity(prev_text, text)
-        rows.append([ticker, date, score])
+        score_binary = similarity_binary(prev_text, text)
+        rows.append([ticker, date, score, score_binary])
 
 with open("data/processed/similarity.csv", "w", newline="") as f:
     writer = csv.writer(f)
-    writer.writerow(["ticker", "filing_date", "similarity"])
+    writer.writerow(["ticker", "filing_date", "similarity", "similarity_binary"])
     for row in rows:
         writer.writerow(row)
 

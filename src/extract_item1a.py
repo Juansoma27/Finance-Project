@@ -52,6 +52,11 @@ def similarity(text_a, text_b):
     matrix = vec.fit_transform([text_a,text_b])
     return cosine_similarity(matrix[0], matrix[1])[0][0]
 
+def similarity_binary(text_a, text_b):
+    vec = TfidfVectorizer(stop_words="english", binary=True)
+    matrix = vec.fit_transform([text_a, text_b])
+    return cosine_similarity(matrix[0], matrix[1])[0][0]
+
 if __name__ == "__main__":
     url_2015 = "https://www.sec.gov/Archives/edgar/data/320193/000119312515356351/d17062d10k.htm"
     url_2016 = "https://www.sec.gov/Archives/edgar/data/320193/000162828016020309/a201610-k9242016.htm"
