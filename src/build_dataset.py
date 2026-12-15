@@ -1,4 +1,5 @@
 import time
+import os
 import csv
 from get_ciks import get_10k_url, get_ticker_cik_map
 from extract_item1a import get_item1a, similarity, similarity_binary
@@ -19,15 +20,27 @@ for ticker in TICKERS:
     filings = get_10k_url(cik)
 
     sections = []
-    for date,url in filings:
-        text = get_item1a(url)
-        if text is None:
-            print(date, "FAILED")
-        else:
-            print(date, len(text))
-        sections.append((date,text))
-        time.sleep(0.3)
+    for date, url in filings:
+        path = f"data/raw/{ticker}_{date}.txt"
 
+        if os.path.exists(path):
+            with open(path, encoding="utf-8") as f:
+                text = f.read()
+            print("  ", date, len(text), "(saved)")
+        else:
+            try:
+                text = get_item1a(url)
+                if text is None:
+                    print("  ", date, "FAILED")
+                else:
+                    print("  ", date, len(text))
+                    with open(path, "w", encoding="utf-8") as f:
+                        f.write(text)
+            except Exception as e:
+                print("  ", date, "ERROR:", e)
+                text = None  # mark as failed so we dont reuse last years text
+            time.sleep(0.3)
+        sections.append((date, text))
     
     for i in range(1, len(sections)):
         prev_date, prev_text = sections[i - 1]
