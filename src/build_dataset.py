@@ -5,7 +5,13 @@ from get_ciks import get_10k_url, get_ticker_cik_map
 from extract_item1a import get_item1a, similarity, similarity_binary
 
 
-TICKERS = ["AAPL", "NVDA", "MSFT", "JPM", "KO"]
+TICKERS = []
+with open("tickers.txt") as f:
+    for line in f:
+        line = line.strip()
+        if line != "":
+            TICKERS.append(line.upper())
+            
 ciks = get_ticker_cik_map()
 
 rows = []
@@ -40,6 +46,10 @@ for ticker in TICKERS:
                 print("  ", date, "ERROR:", e)
                 text = None  # mark as failed so we dont reuse last years text
             time.sleep(0.3)
+
+        if text is not None and len(text) < 5000:
+            print("  ", date, "TOO SHORT, skipping")
+            text = None
         sections.append((date, text))
     
     for i in range(1, len(sections)):
