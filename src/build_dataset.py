@@ -51,6 +51,23 @@ for ticker in TICKERS:
             print("  ", date, "TOO SHORT, skipping")
             text = None
         sections.append((date, text))
+
+    lengths = []
+    for date, text in sections:
+        if text is not None:
+            lengths.append(len(text))
+
+    if len(lengths) > 0:
+        lengths.sort()
+        typical = lengths[len(lengths) // 2]
+
+        cleaned = []
+        for date, text in sections:
+            if text is not None and len(text) < typical / 2:
+                print("  ", date, "much shorter than usual, skipping")
+                text = None
+            cleaned.append((date, text))
+        sections = cleaned
     
     for i in range(1, len(sections)):
         prev_date, prev_text = sections[i - 1]

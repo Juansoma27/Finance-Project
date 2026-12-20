@@ -20,7 +20,7 @@ for name in os.listdir("data/raw"):
             counts[ticker] = 0
         counts[ticker] = counts[ticker] + 1
 
-        if len(text) < 5000:
+        if len(text) < 20000:
             small.append((name, len(text)))
 
 print("Companies with nothing saved:")

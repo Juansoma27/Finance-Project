@@ -16,4 +16,13 @@ Market is slow to notice.
 
 -Survivorship bias( Ticker list are companies that are big now)
 
+
+20/12/2026
 #compute returns for 126 before filing date and after
+
+#check AIG and VISA sim score very low
+
+ big changers (sim < 0.8) lagged market ~7.7%, some might be bugs not real rewrite
+- LLY 2025, TGT 2023, BMY 2023, AMGN 2017: section suddenly much shorter that year
+- AIG: page headers say "ITEM 1A | Risk Factors" (only grabbed last page)
+- todo: check LLY 2024 vs 2025
