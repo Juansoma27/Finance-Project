@@ -15,3 +15,5 @@ Market is slow to notice.
 - companies w a cross reference style of 10 K were dropped (GE, Intel, Pfizer): no item 1A heading in the body, only a page number table at the back.
 
 -Survivorship bias( Ticker list are companies that are big now)
+
+#compute returns for 126 before filing date and after
